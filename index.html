@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playwright Dojo</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--tx:#e5e7eb;--mu:#94a3b8;--g:#2ead33;--r:#ef4444;--am:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Calibri,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:760px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}.pill{background:var(--card);border-radius:99px;padding:4px 12px;font-size:14px}
+nav{display:flex;gap:6px;margin:14px 0}nav button{flex:1}
+button{font:inherit;background:var(--card);color:var(--tx);border:1px solid #263250;border-radius:10px;padding:10px 12px;cursor:pointer}
+button:hover{border-color:var(--g)}button.on,button.pri{background:var(--g);color:#06220a;border-color:var(--g);font-weight:700}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0}.ok{border-left:4px solid var(--g)}.bad{border-left:4px solid var(--r)}
+pre{background:#05080f;border-radius:10px;padding:12px;overflow:auto;font:14px/1.5 ui-monospace,Consolas,monospace;margin:8px 0;white-space:pre-wrap}
+input,textarea{width:100%;font:15px ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid #263250;background:#05080f;color:var(--tx)}
+.bar{height:8px;background:#05080f;border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--g)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}.opt code{white-space:pre-wrap}.hook{color:var(--am)}.mu{color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+</style></head><body><main><div id="app"></div></main>
+<script>
+const LV=['First steps','Locators & asserts','Structure','API & Database','Enterprise'];
+const DESC=['Imports, goto, click, your first test','Locators, auto-wait, web-first assertions','Config, hooks, Page Objects, auth','API tests and database validation','Tags, environments, isolation, CI debugging'];
+const TR={pw:'Playwright UI',api:'API',db:'Database',ts:'TypeScript gym'};
+const I=[];let n=0;
+const add=(l,t,type,o)=>I.push({id:'q'+n++,lvl:l,tr:t,type,...o});
+const M=(l,t,q,opts,a,why,hook)=>add(l,t,'mcq',{q,opts,a,why,hook});
+const F=(l,t,q,code,ans,why,hook)=>add(l,t,'fill',{q,code,ans,why,hook});
+const O=(l,t,q,lines,why,hook)=>add(l,t,'order',{q,lines,why,hook});
+// Level 1
+M(1,'pw',"Which import gives you test and expect?",["from 'playwright'","from '@playwright/test'","from 'jest'","from 'mocha'"],1,"@playwright/test is the runner package. 'playwright' alone is only the browser library.","Test + expect live in the @ test package.");
+M(1,'pw',"Which fixture gives each test a fresh browser tab?",["browser","page","request","reporter"],1,"page is a new, isolated tab created for every test.","page = the tab in front of you.");
+F(1,'pw',"Open a URL","await page.____('https://example.com');",["goto"],"goto navigates the page to a URL.","goto = go to.");
+F(1,'pw',"Click a button","await page.getByRole('button', { name: 'Save' }).____();",["click"],"Locators are lazy; click() resolves them and acts.","Find it, then click it.");
+M(1,'pw',"Which command shows the browser while tests run?",["npx playwright test --headed","npx playwright show-report","npx playwright install","npx playwright test -g"],0,"--headed turns headless mode off.","Headed = a head (window) is visible.");
+O(1,'pw',"Put a basic test in order",["import { test, expect } from '@playwright/test';","test('title', async ({ page }) => {","  await page.goto('/');","  await expect(page).toHaveTitle(/Home/);","});"],"Import, declare the test, act, assert, close.","I-T-A-A: Import, Test, Act, Assert.");
+F(1,'ts',"Return type of a function","const sum = (a: number, b: number): ____ => a + b;",["number"],"After the parameter list, : type declares what is returned.","Colon = 'is of type'.");
+F(1,'ts',"Create a Map","const seen = new ____<string, number>();",["Map"],"Map<K, V> stores key-value pairs with O(1) average lookup.","Map = a phone book.");
+// Level 2
+M(2,'pw',"Which locator is the most resilient?",["page.locator('div > div:nth-child(3) > a')","page.getByRole('link', { name: 'Pricing' })","XPath //a[3]","page.locator('.btn-x92')"],1,"Role plus visible name survives layout and class changes and mirrors how users find things.","Find it like a human would.");
+F(2,'pw',"Assert an element is visible","await expect(page.getByText('Done')).____();",["toBeVisible"],"Web-first assertions retry until true or timeout.","to-Be-Visible reads like English.");
+F(2,'pw',"Type into a field","await page.getByLabel('Email').____('a@b.com');",["fill"],"fill clears the field and types the value.","Fill the form.");
+M(2,'pw',"Which line is a flaky anti-pattern?",["await page.waitForTimeout(3000);","await expect(btn).toBeEnabled();","await btn.click();","await page.goto('/');"],0,"Fixed sleeps are either too short (flaky) or too long (slow). Use web-first assertions.","Sleep = slow or flaky.");
+M(2,'pw',"expect(list).toHaveCount(3) but only 2 items exist at first. What happens?",["Fails immediately","Retries until there are 3 or it times out","Passes anyway","Clicks the list"],1,"Web-first assertions poll until the condition holds (5s default).","expect keeps trying.");
+O(2,'pw',"Order a login test",["await page.goto('/login');","await page.getByLabel('Email').fill('qa@mail.com');","await page.getByLabel('Password').fill('secret');","await page.getByRole('button', { name: 'Sign in' }).click();","await expect(page).toHaveURL(/dashboard/);"],"Navigate, fill fields, submit, then assert the outcome.","Go, Fill, Click, Check.");
+F(2,'ts',"Reverse a string","const rev = s.split('').____().join('');",["reverse"],"split to chars, reverse the array, join back.","Split, flip, glue.");
+F(2,'ts',"Count frequency","counts[w] = (counts[w] ?? 0) + ____;",["1"],"?? gives 0 for a missing key, then add one.","Missing? Start at zero.");
+M(2,'ts',"Average lookup time of a Map?",["O(1)","O(n)","O(log n)","O(n squared)"],0,"Hash maps jump straight to the key.","Hash = jump, not search.");
+// Level 3
+F(3,'pw',"Run setup before every test","test.____(async ({ page }) => {\n  await page.goto('/login');\n});",["beforeEach"],"beforeEach runs before each test in the file.","Before EACH one.");
+F(3,'pw',"Page Object constructor","export class LoginPage {\n  constructor(private ____: Page) {}\n}",["page"],"private page: Page stores the page on the class.","The class holds the tab.");
+M(3,'pw',"What is storageState for?",["Saving a logged-in session to reuse","Storing test results","Mocking APIs","Taking screenshots"],0,"Log in once, save cookies/storage, start later tests already authenticated.","Save the state, skip the login.");
+M(3,'pw',"Where do you set one baseURL for every test?",["Inside each test","playwright.config.ts under use.baseURL","package.json","README"],1,"The config is the one place for shared settings.","Config = control tower.");
+O(3,'ts',"Two Sum with a Map: order the lines",["function twoSum(nums: number[], t: number): number[] {","  const seen = new Map<number, number>();","  for (let i = 0; i < nums.length; i++) {","    const need = t - nums[i];","    if (seen.has(need)) return [seen.get(need)!, i];","    seen.set(nums[i], i);","  }","  return [];","}"],"Check the Map for the complement first, then store the current number.","Ask 'have I seen my partner?' then sit down.");
+// Level 4
+F(4,'api',"Create a user via API","const res = await request.____('/api/users', { data: { name: 'Sam' } });",["post"],"post sends a POST request with a JSON body from data.","POST = Put new stuff.");
+F(4,'api',"Read the JSON body","const body = await res.____();",["json"],"json() parses the response body.","Response in JSON.");
+M(4,'api',"Which line asserts HTTP 201?",["expect(res.status()).toBe(201)","expect(res).toBe(201)","expect(res.json()).toBe(201)","res.ok(201)"],0,"status() returns the numeric code.","status() is the number.");
+M(4,'api',"Karate's 'match response contains' is closest to...",["toMatchObject","toHaveCount","toBeVisible","toHaveURL"],0,"toMatchObject passes when the body includes the listed fields.","Contains = match object.");
+O(4,'api',"Order a CRUD API test",["const c = await request.post('/api/users', { data: { name: 'Sam' } });","const { id } = await c.json();","const g = await request.get('/api/users/' + id);","await request.delete('/api/users/' + id);"],"Create, capture the id, read, then clean up.","C-R-U-D, always clean up.");
+M(4,'db',"Safest way to put a value into SQL?",["String concatenation","Parameterised query ($1 or ?)","Template literal","Regex replace"],1,"Parameters stop SQL injection and handle quoting.","Never glue, always bind.");
+F(4,'db',"Run a query with node-postgres","const r = await db.____('SELECT * FROM orders WHERE id = $1', [id]);",["query"],"db.query(sql, values) returns rows.","Ask the DB a query.");
+M(4,'db',"Where should DB credentials come from?",["Hard-coded in the spec","A committed .env file","The page URL","Environment variables or CI secrets"],3,"Secrets stay out of source control and can differ per environment.","Secrets live in the environment.");
+O(4,'db',"Order a UI to DB validation",["await page.getByText('Place order').click();","const db = new Client({ connectionString: process.env.DB_URL });","await db.connect();","const r = await db.query('SELECT status FROM orders');","await db.end();"],"Act in the UI, connect, query, then close.","Act, Connect, Query, Close.");
+// Level 5
+M(5,'pw',"Which command runs only tests tagged @smoke?",["npx playwright smoke","npx playwright test --smoke","npx playwright test --grep @smoke","npx playwright test --only"],2,"--grep filters by title or tag.","Grep = grab matching text.");
+M(5,'pw',"Best data strategy for parallel tests?",["Each test creates and cleans its own data","Tests share one record and depend on order","Use production data","Run only one worker"],0,"Isolated data lets tests run in any order, in parallel.","My test, my data.");
+M(5,'pw',"Why set trace: 'on-first-retry'?",["Capture evidence only when a test fails once","Make tests faster","Skip failing tests","Hide errors"],0,"Traces cost time, so record them only when it matters.","Trace the trouble.");
+M(5,'pw',"A test fails only on CI. What do you open first?",["Trace Viewer from the CI artifact","Nothing, just rerun","The README","Task manager"],0,"The trace shows every step, request and DOM snapshot.","Replay the crime scene.");
+
+const $=s=>document.querySelector(s),app=$('#app');
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const nz=s=>s.trim().replace(/\s+/g,' ').replace(/["`]/g,"'").toLowerCase();
+const ld=()=>{try{return JSON.parse(localStorage.getItem('pwdojo')||'{}')}catch(e){return{}}};
+const sv=()=>{try{localStorage.setItem('pwdojo',JSON.stringify(S))}catch(e){}};
+let S=Object.assign({xp:0,streak:0,last:'',box:{},due:{},seen:{},bad:{}},ld()),ses=null,tab='path',flash='';
+const mast=a=>a.filter(x=>(S.box[x.id]||0)>=4).length;
+const dueQ=()=>I.filter(x=>S.seen[x.id]&&(S.due[x.id]||0)<=Date.now());
+const weakQ=()=>I.filter(x=>S.bad[x.id]&&(S.box[x.id]||1)<=2);
+function head(){return `<header><h1>🎭 Playwright Dojo</h1><span><span class=pill>⭐ ${S.xp} XP</span> <span class=pill>🔥 ${S.streak}d</span></span></header><nav>${[['path','Path'],['drill','Drill'],['brain','Brain']].map(([k,l])=>`<button class="${tab==k&&!ses?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}</nav>`}
+function go(k){ses=null;tab=k;flash='';render()}
+function start(m,a){const q={lv:()=>I.filter(x=>x.lvl==a),mix:()=>sh(I).slice(0,12),due:dueQ,weak:weakQ,tr:()=>I.filter(x=>x.tr==a)}[m]();
+ if(!q.length){flash='Nothing here yet. Try a Level or Mixed first.';return render()}
+ ses={q:sh(q),i:0,right:0,o:null,p:[],re:{},hint:0};play()}
+const V={
+ path:()=>`<p class=mu>Work through the levels in order. Questions you miss come back sooner (spaced repetition).</p>`+LV.map((t,k)=>{const a=I.filter(x=>x.lvl==k+1),m=mast(a);return `<div class=card><b>Level ${k+1}: ${t}</b> <span class=mu>· ${m}/${a.length} mastered</span><div class=bar><i style="width:${m/a.length*100}%"></i></div><div class=mu>${DESC[k]}</div><p><button class=pri onclick="start('lv',${k+1})">${m?'Continue':'Start'}</button></p></div>`}).join(''),
+ drill:()=>`${flash?`<p class=hook>${flash}</p>`:''}<div class=grid><button class=pri onclick="start('mix')">🔀 Mixed (interleaved)</button><button onclick="start('due')">⏰ Due for review (${dueQ().length})</button><button onclick="start('weak')">🎯 Weak spots (${weakQ().length})</button><button onclick="start('tr','ts')">🧩 HackerRank gym (TypeScript)</button><button onclick="start('tr','pw')">🌐 Web UI only</button><button onclick="start('tr','api')">🔌 API only</button><button onclick="start('tr','db')">🗄️ Database only</button></div>`,
+ brain:()=>`<div class=card><b>How this app trains your brain</b><ul><li><b>Active recall:</b> you type or build answers instead of re-reading.</li><li><b>Spaced repetition:</b> right answers move up a box and return later; wrong ones return soon.</li><li><b>Interleaving:</b> Mixed mode shuffles topics so you learn to choose the right tool.</li><li><b>Memory hooks:</b> a short mnemonic after each answer for elaborative encoding.</li><li><b>Self-explanation:</b> explain it back in your own words after each answer.</li><li><b>Immediate feedback + retry:</b> missed items reappear in the same session.</li></ul></div><div class=card><b>Your stats</b><p>Mastered ${mast(I)}/${I.length} · Seen ${Object.keys(S.seen).length} · Due ${dueQ().length}</p><p class=mu>Daily plan (15 min): Due for review, then Mixed, then one easy HackerRank problem in TypeScript. Progress is saved in this browser.</p><button onclick="if(confirm('Reset all progress?')){S={xp:0,streak:0,last:'',box:{},due:{},seen:{},bad:{}};sv();render()}">Reset progress</button></div>`};
+function render(){if(ses)return play();app.innerHTML=head()+V[tab]()}
+function play(){const x=ses.q[ses.i];if(!x)return fin();
+ if(!ses.o){ses.o=sh([...Array(x.type=='mcq'?x.opts.length:x.type=='order'?x.lines.length:0).keys()]);ses.p=[]}
+ let b=`<div class=card><small class=mu>${TR[x.tr]} · Level ${x.lvl} · ${ses.i+1}/${ses.q.length}</small><h2 style="font-size:19px;margin:6px 0">${esc(x.q)}</h2>`;
+ if(x.type=='fill')b+=`<pre>${esc(x.code)}</pre><input id=a type=text placeholder="type the missing part" autocomplete=off autocapitalize=off spellcheck=false onkeydown="if(event.key=='Enter')chk()"><p><button class=pri onclick="chk()">Check</button> <button onclick="hint()">Hint (-5 XP)</button> <span id=h class=hook></span></p>`;
+ if(x.type=='mcq')b+=ses.o.map(i=>`<button class=opt onclick="chk(${i})">${esc(x.opts[i])}</button>`).join('');
+ if(x.type=='order')b+=`<p class=mu>Tap the lines in the right order:</p><pre>${ses.p.map(i=>esc(x.lines[i])).join('\n')||' '}</pre>`+ses.o.filter(i=>!ses.p.includes(i)).map(i=>`<button class=opt onclick="ses.p.push(${i});play()"><code>${esc(x.lines[i])}</code></button>`).join('')+`<p><button onclick="ses.p.pop();play()">Undo</button> <button class=pri onclick="chk()">Check</button></p>`;
+ app.innerHTML=head()+b+'</div>';const a=$('#a');if(a)a.focus()}
+function hint(){const x=ses.q[ses.i];ses.hint=1;$('#h').textContent='Starts with "'+x.ans[0][0]+'", '+x.ans[0].length+' letters'}
+function chk(i){const x=ses.q[ses.i];let ok,ans;
+ if(x.type=='mcq'){ok=i==x.a;ans=x.opts[x.a]}
+ else if(x.type=='fill'){ok=x.ans.some(a=>nz(a)==nz($('#a').value));ans=x.ans[0]}
+ else{ok=ses.p.length==x.lines.length&&ses.p.every((j,k)=>x.lines[j]==x.lines[k]);ans=x.lines.join('\n')}
+ grade(ok,x,ans)}
+function grade(ok,x,ans){const t=new Date().toISOString().slice(0,10),y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+ if(S.last!=t){S.streak=S.last==y?S.streak+1:1;S.last=t}
+ S.seen[x.id]=1;const b=S.box[x.id]||1;
+ if(ok){S.box[x.id]=Math.min(5,b+1);S.xp+=ses.hint?5:10;ses.right++}
+ else{S.box[x.id]=1;S.bad[x.id]=(S.bad[x.id]||0)+1;if(!ses.re[x.id]){ses.re[x.id]=1;ses.q.splice(Math.min(ses.i+3,ses.q.length),0,x)}}
+ S.due[x.id]=Date.now()+[0,0,1,2,4,8][S.box[x.id]]*864e5;ses.hint=0;sv();
+ app.innerHTML=head()+`<div class="card ${ok?'ok':'bad'}"><h2 style="margin:0">${ok?'✅ Correct':'❌ Not quite'}</h2><p>Answer:</p><pre>${esc(ans)}</pre><p>${esc(x.why)}</p><p class=hook>🧠 Memory hook: ${esc(x.hook)}</p><textarea rows=2 placeholder="Explain it back in your own words. This is what makes it stick."></textarea><p><button class=pri onclick="ses.i++;ses.o=null;play()">Next →</button></p></div>`}
+function fin(){app.innerHTML=head()+`<div class=card><h2>Session complete 🎉</h2><p>${ses.right} correct out of ${ses.q.length} questions. Total XP: ${S.xp}</p><p class=mu>Come back tomorrow: Due for review brings back what you missed, right before you would forget it.</p><button class=pri onclick="go('drill')">Keep drilling</button></div>`}
+render();
+</script></body></html>
